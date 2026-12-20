@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amplang Sejati — Camilan khas Kalimantan dari ikan bandeng</title>
+  <meta name="claude:search" content="Toko online Amplang Sejati, camilan amplang khas Kalimantan dari ikan bandeng. Pengunjung memilih ukuran kemasan, mengeklik kemasan untuk melihat amplang berhamburan, checkout dengan transfer bank, mengecek status pesanan, dan menulis ulasan. Tampilan premium bernuansa ivory dengan aksen oranye bata.">
+  <meta name="description" content="Amplang Sejati — camilan khas Kalimantan dari ikan bandeng pilihan, gurih dan renyah. Pesan online, bayar transfer, dikirim ke seluruh Indonesia.">
+  <meta name="theme-color" content="#FBF7F0">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/kemasan.webp" as="image">
+  <link rel="preload" href="assets/img/partikel.webp" as="image">
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="demo-bar" id="demoBar" hidden>
+  <span><b>Mode demo</b> — pesanan & ulasan hanya tersimpan di browser ini.</span>
+  <a href="admin.html">Buka panel admin (sandi: demo1234)</a>
+</div>
+
+<!-- ================= NAVIGASI ================= -->
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a href="#beranda" class="logo" aria-label="Amplang Sejati, ke atas">
+      <img src="assets/img/logo.webp" alt="Amplang Sejati" width="1000" height="210">
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Navigasi utama">
+      <a href="#produk">Produk</a>
+      <a href="#tentang">Tentang</a>
+      <a href="#ulasan">Ulasan</a>
+      <a href="#cara-pesan">Cara Pesan</a>
+      <button type="button" class="nav__track-m" data-open="track">Cek Pesanan</button>
+    </nav>
+    <div class="nav__act">
+      <button type="button" class="nav__track" data-open="track">Cek Pesanan</button>
+      <button class="icon-btn" id="cartBtn" aria-label="Buka keranjang">
+        <svg class="cart-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.2h2.6c.5 0 .9.3 1 .8l2.2 10.6c.2.9 1 1.5 1.9 1.5h8.1c.9 0 1.7-.6 1.9-1.5l1.4-6.4c.1-.6-.3-1.2-1-1.2H6.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6" cy="20" r="1.55" fill="currentColor"/><circle cx="17.4" cy="20" r="1.55" fill="currentColor"/></svg>
+        <span class="badge" id="cartCount" hidden>0</span>
+      </button>
+      <button class="icon-btn nav__menu" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="beranda">
+  <div class="hero__bg" aria-hidden="true"><div class="hero__light"></div></div>
+  <div class="wrap hero__in">
+    <div class="hero__copy" id="heroCopy">
+      <p class="eyebrow" data-hero><span class="dot"></span>Camilan khas Kalimantan</p>
+      <h1 class="hero__title"><span class="ln"><span>Gurih</span></span><span class="ln"><span><em>bandeng,</em></span></span><span class="ln"><span>renyah sejati.</span></span></h1>
+      <p class="hero__sub" data-hero>Diolah dari ikan bandeng pilihan dengan cita rasa gurih yang khas dan tekstur renyah di setiap gigitan.</p>
+      <div data-hero><a href="#produk" class="btn btn--primary magnetic">
+        <span>Jelajahi Produk</span>
+        <i class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+      </a></div>
+    </div>
+    <div class="hero__product" id="heroProduct">
+      <div class="hero__spot" aria-hidden="true"></div>
+      <canvas class="hero__fx hero__fx--back" id="fxBack" aria-hidden="true"></canvas>
+      <div class="hero__pack" id="heroPack">
+        <div class="hero__tilt" id="heroTilt">
+          <div class="hero__jig" id="heroJig">
+            <div class="hero__float">
+              <img src="assets/kemasan.webp" alt="Kemasan plastik bening berisi amplang bandeng Amplang Sejati" width="632" height="924" fetchpriority="high">
+              <span class="hero__sheen" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <img class="hero__shadow" src="assets/bayangan.webp" alt="" aria-hidden="true">
+      </div>
+      <canvas class="hero__fx hero__fx--front" id="fxFront" aria-hidden="true"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRODUK ================= -->
+<section class="sec showcase" id="produk">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow" data-reveal><span class="dot"></span>Produk</p>
+      <h2 class="split">Pilih kemasan, <em>lalu buka.</em></h2>
+      <p class="head__sub" data-reveal>Klik kemasan untuk melihat isinya. Tersedia beberapa ukuran, dari camilan pribadi sampai oleh-oleh keluarga.</p>
+    </header>
+
+    <div class="sc" data-reveal>
+      <div class="stage" id="stage">
+        <div class="layer" id="ambient" aria-hidden="true"></div>
+        <div class="layer layer--back" id="layerBack" aria-hidden="true"></div>
+        <div class="product" id="product" role="button" tabindex="0" aria-label="Kemasan Amplang Sejati. Klik untuk membuka.">
+          <div class="product__size" id="packSize">
+            <div class="product__float">
+              <div class="product__hover">
+                <div class="product__pack" id="pack">
+                  <img class="pack pack--part pack--back" id="packBack" src="assets/kemasan-500.webp" alt="" aria-hidden="true" loading="lazy">
+                  <span class="pack__mouth" id="packMouth" aria-hidden="true"></span>
+                  <img class="pack pack--closed" id="packImg" src="assets/kemasan-500.webp" alt="Kemasan Amplang Sejati" width="726" height="1000" loading="lazy">
+                  <span class="pack__crinkle" id="packCrinkle" aria-hidden="true"></span>
+                  <img class="pack pack--part pack--flap" id="flapL" src="assets/kemasan-500.webp" alt="" aria-hidden="true" loading="lazy">
+                  <img class="pack pack--part pack--flap" id="flapR" src="assets/kemasan-500.webp" alt="" aria-hidden="true" loading="lazy">
+                </div>
+              </div>
+            </div>
+            <span class="product__shadowWrap" id="packShadow" aria-hidden="true"><img class="product__shadow" src="assets/bayangan.webp" alt="" loading="lazy"></span>
+            <span class="stage__dust" id="stageDust" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="layer layer--front" id="layerFront" aria-hidden="true"></div>
+        <span class="stage__po" id="stagePo" hidden><i></i>Pre-Order</span>
+        <p class="stage__hint" id="stageHint"><span class="pulse"></span><span id="hintText">Klik kemasan untuk membukanya</span></p>
+        <button class="stage__reset" id="resetBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Kemas ulang
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="sizes" id="sizes" role="tablist" aria-label="Pilih ukuran"><span class="sizes__load">Memuat produk…</span></div>
+        <div class="panel__body" id="panelBody" aria-live="polite">
+          <p class="panel__tag" data-f id="pTag"></p>
+          <h3 class="panel__name" data-f id="pName">Amplang Bandeng</h3>
+          <div class="panel__meta" data-f><span id="pWeight"></span><span class="sep"></span><span id="pStock">Kemasan tersegel</span></div>
+          <div class="stockbar" data-f id="pStockBar" hidden>
+            <div class="stockbar__row"><span id="pStockLbl">Sisa stok</span><b id="pStockN"></b></div>
+            <span class="stockbar__track" aria-hidden="true"><i id="pStockFill"></i></span>
+          </div>
+          <p class="panel__price" data-f id="pPrice">&nbsp;</p>
+          <p class="panel__desc" data-f id="pDesc"></p>
+          <ul class="panel__feat" data-f id="pFeat"></ul>
+          <div class="po-note" data-f id="pPo" hidden></div>
+          <div class="panel__buy" data-f>
+            <div class="qty" id="qty">
+              <button type="button" data-step="-1" aria-label="Kurangi jumlah">−</button>
+              <output id="qtyOut">1</output>
+              <button type="button" data-step="1" aria-label="Tambah jumlah">+</button>
+            </div>
+            <button class="btn btn--primary btn--grow" id="addBtn" type="button" disabled>
+              <span id="addLbl">Tambah ke Keranjang</span>
+              <i class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TENTANG ================= -->
+<section class="sec story" id="tentang">
+  <div class="wrap story__grid">
+    <div class="story__mediaWrap" data-speed="1.16"><figure class="story__media" id="storyMedia">
+      <img src="assets/img/tentang.webp" alt="Kemasan besar Amplang Sejati di atas tatakan rotan, dengan semangkuk amplang dan bunga" loading="lazy" width="1000" height="1094">
+    </figure></div>
+    <div class="story__copy" data-speed="0.93">
+      <p class="eyebrow eyebrow--light" data-reveal><span class="dot"></span>Tentang kami</p>
+      <h2 class="split">Kelezatan tradisional, <em>kualitas terjaga.</em></h2>
+      <p data-reveal>Amplang Sejati menghadirkan camilan khas Kalimantan yang diolah dari ikan bandeng pilihan, dengan cita rasa gurih yang khas dan tekstur renyah.</p>
+      <p data-reveal>Kami menghadirkan kelezatan tradisional melalui kualitas bahan dan proses pengolahan yang terjaga, dari dapur kami sampai ke meja Anda.</p>
+      <ul class="story__pts" data-stagger>
+        <li><span class="story__ic"><svg viewBox="0 0 24 24"><path d="M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6zm0 0l-1.5-3M3 12l-1.5 3M16 10.5h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Ikan bandeng pilihan</b><span>Bahan utama yang menentukan rasa.</span></li>
+        <li><span class="story__ic"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 2.5-.5-2.5 0-5 1-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><b>Gurih & renyah</b><span>Digoreng sampai renyah merata.</span></li>
+        <li><span class="story__ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Higienis & tersegel</b><span>Dikemas rapat agar tetap segar.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARA PESAN ================= -->
+<section class="sec order" id="cara-pesan">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow" data-reveal><span class="dot"></span>Cara pesan</p>
+      <h2 class="split">Empat langkah, <em>amplang sampai.</em></h2>
+      <p class="head__sub" data-reveal>Tanpa daftar akun. Pesan langsung di website, bayar transfer, pantau sampai paket tiba.</p>
+    </header>
+
+    <div class="flow" id="flow">
+      <div class="flow__track" aria-hidden="true"><i id="flowFill"></i><b id="flowDot"></b></div>
+      <ol class="flow__list">
+        <li class="fstep" data-step="1">
+          <div class="mock mock--pick" aria-hidden="true">
+            <img class="mock__pack" src="assets/kemasan-500.webp" alt="" loading="lazy">
+            <div class="mock__col">
+              <div class="mock__chips"><span>250 gr</span><span class="on">500 gr</span><span>1 kg</span></div>
+              <div class="mock__price">Rp 45.000</div>
+              <div class="mock__btn">+ Keranjang</div>
+            </div>
+            <span class="mock__tap"></span>
+          </div>
+          <span class="fstep__n">Langkah 1</span>
+          <h3>Pilih produk</h3>
+          <p>Tentukan ukuran dan jumlah, lalu masukkan ke keranjang.</p>
+        </li>
+        <li class="fstep" data-step="2">
+          <div class="mock mock--form" aria-hidden="true">
+            <div class="mock__in"><small>Penerima</small><span class="mock__type">Rina · 0812 •••• 1234</span></div>
+            <div class="mock__in mock__in--tall"><small>Alamat</small><i></i><i></i></div>
+            <div class="mock__sel"><span>Pulau Kalimantan</span><b>Rp 28.000/kg</b></div>
+            <div class="mock__sum"><span>Ongkir 1 kg</span><b>Rp 28.000</b></div>
+          </div>
+          <span class="fstep__n">Langkah 2</span>
+          <h3>Isi alamat</h3>
+          <p>Ongkos kirim langsung dihitung sesuai wilayah dan berat.</p>
+        </li>
+        <li class="fstep" data-step="3">
+          <div class="mock mock--pay" aria-hidden="true">
+            <div class="mock__bank"><small>Transfer ke</small><b>BCA •••• 7890</b><span>Total <em>Rp 73.123</em></span></div>
+            <div class="mock__upl"><span class="mock__ok">✓</span><span><b>Bukti terkirim</b><small>struk-transfer.jpg</small></span></div>
+          </div>
+          <span class="fstep__n">Langkah 3</span>
+          <h3>Transfer & unggah bukti</h3>
+          <p>Bayar ke rekening toko, lalu unggah foto bukti transfer.</p>
+        </li>
+        <li class="fstep" data-step="4">
+          <div class="mock mock--ship" aria-hidden="true">
+            <ul class="mock__tl"><li>Pembayaran diterima</li><li>Pesanan dikemas</li><li>Dikirim · JNE <b>JP0012345</b></li></ul>
+            <div class="mock__wa"><img src="assets/img/whatsapp.webp" alt="" width="22" height="22">Pesanan Anda sudah dikirim</div>
+          </div>
+          <span class="fstep__n">Langkah 4</span>
+          <h3>Pesanan dikirim</h3>
+          <p>Kami kabari lewat WhatsApp beserta nomor resinya.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="flow__cta" data-reveal>
+      <a href="#produk" class="btn btn--primary"><span>Mulai pesan</span><i class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+      <button type="button" class="btn btn--outline" data-open="track">
+        <svg class="btn__truck" viewBox="0 0 32 24" aria-hidden="true"><path d="M11 5h12v12H11zM23 9h4l3 4v4h-7M14 20.5a2 2 0 1 0 0-.01M25 20.5a2 2 0 1 0 0-.01M2 8h6M4 12h4M1 16h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Sudah pesan? <b>Cek status pesanan</b></span>
+        <svg class="btn__arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ULASAN ================= -->
+<section class="sec testi" id="ulasan">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow" data-reveal><span class="dot"></span>Ulasan pelanggan</p>
+      <h2 class="split">Kata mereka yang <em>sudah mencicipi.</em></h2>
+      <div class="rating-sum" id="ratingSum" hidden></div>
+    </header>
+    <div class="testi__list" id="testiList"></div>
+    <div class="testi__cta"><button type="button" class="btn btn--line" data-open="review"><span>Tulis ulasan</span><i class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i></button></div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__cta">
+      <h2 class="split">Siap mencicipi <em>renyahnya?</em></h2>
+      <a href="#produk" class="btn btn--primary magnetic"><span>Jelajahi Produk</span><i class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+    </div>
+    <div class="foot__grid">
+      <div>
+        <img class="foot__logo" src="assets/img/logo.webp" alt="Amplang Sejati" width="1000" height="210" loading="lazy">
+        <p class="foot__tag">Camilan khas Kalimantan dari ikan bandeng pilihan.</p>
+      </div>
+      <div>
+        <h4>Belanja</h4>
+        <a href="#produk">Produk</a><button type="button" data-open="track">Cek pesanan</button><a href="#cara-pesan">Cara pesan</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <a href="#" data-wa target="_blank" rel="noopener" class="foot__wa"><img src="assets/img/whatsapp.webp" alt="" width="20" height="20" loading="lazy"><span>WhatsApp <span data-wa-label></span></span></a>
+        <p data-address></p>
+      </div>
+    </div>
+    <div class="foot__bottom"><span>© <span id="year"></span> | Ifrah Hamim. Hak cipta dilindungi.</span></div>
+  </div>
+</footer>
+
+<!-- ================= KERANJANG ================= -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__bd" data-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <header class="drawer__head">
+      <h3 id="drawerTitle">Keranjang</h3>
+      <button class="icon-btn" data-close aria-label="Tutup keranjang"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="drawer__body" id="cartItems" data-lenis-prevent></div>
+    <footer class="drawer__foot">
+      <div class="drawer__total"><span>Subtotal</span><strong id="cartTotal">Rp 0</strong></div>
+      <button class="btn btn--primary btn--block" id="checkoutBtn" type="button"><span>Lanjut ke Checkout</span></button>
+      <small>Ongkos kirim dihitung di langkah berikutnya.</small>
+    </footer>
+  </aside>
+</div>
+
+<!-- ================= MODAL (checkout · status pesanan · ulasan) ================= -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal__bd" data-mclose></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-lenis-prevent>
+    <button class="icon-btn modal__x" data-mclose aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
