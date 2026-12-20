@@ -422,6 +422,29 @@ var Core = (function () {
       return ok({ items: list.slice(0, 1000).map(function (t) { return { id: t.id, waktu: t.waktu, kode: t.kode, nama: names[t.kode] || '', jumlah: num(t.jumlah), status: t.status, catatan: t.catatan, oleh: t.oleh }; }) });
     },
 
+    'admin.transactionUpdate': function (d) {
+      if (!DB.all('Transaksi').some(function (t) { return String(t.id) === String(d.id); })) throw Err('Transaksi tidak ditemukan.');
+      DB.update('Transaksi', 'id', d.id, { catatan: str(d.catatan, 300) });
+      return ADMIN['admin.transactions']({ bulan: d.bulan });
+    },
+    'admin.transactionDelete': function (d) {
+      DB.remove('Transaksi', 'id', d.id);
+      return ADMIN['admin.transactions']({ bulan: d.bulan });
+    },
+    'admin.orderDelete': function (d) {
+      return ENV.lock(function () {
+        var kode = str(d.kode, 30), o = DB.all('Pesanan').filter(function (x) { return x.kode === kode; })[0];
+        if (!o) throw Err('Pesanan tidak ditemukan.');
+        // stok yang masih ditahan pesanan ini dikembalikan (belum dikirim & belum dibatalkan)
+        var tahan = (o.status_bayar === 'MENUNGGU' || o.status_bayar === 'BERHASIL') && !(o.status_kirim === 'DIKIRIM' || o.status_kirim === 'SELESAI');
+        if (tahan) adjustStock(parseItems(o.items), +1);
+        DB.remove('Pesanan', 'kode', kode);
+        DB.remove('Transaksi', 'kode', kode);
+        ENV.cacheDel('catalog'); _poMemo = null;
+        return ok({ kode: kode }, tahan ? 'Pesanan dihapus, stok dikembalikan.' : 'Pesanan dihapus.');
+      });
+    },
+
     'admin.products': function () { return ok({ items: products(true) }); },
     'admin.productSave': function (d) {
       var p = d.produk || {};
@@ -470,6 +493,10 @@ var Core = (function () {
       var patch = {};
       if (d.status) { if (ULASAN.indexOf(d.status) === -1) throw Err('Status ulasan tidak dikenal.'); patch.status = d.status; }
       if (d.balasan !== undefined) patch.balasan = str(d.balasan, 600);
+      if (d.nama !== undefined) { patch.nama = str(d.nama, 60); if (!patch.nama) throw Err('Nama wajib diisi.'); }
+      if (d.kota !== undefined) patch.kota = str(d.kota, 60);
+      if (d.pesan !== undefined) { patch.pesan = str(d.pesan, 1000); if (patch.pesan.length < 5) throw Err('Isi ulasan terlalu pendek.'); }
+      if (d.rating !== undefined) patch.rating = Math.min(5, Math.max(1, Math.round(num(d.rating)) || 5));
       DB.update('Ulasan', 'id', d.id, patch);
       return ADMIN['admin.reviews']();
     },

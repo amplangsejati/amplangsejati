@@ -215,3 +215,43 @@ textarea{resize:vertical;min-height:80px}
 .po-fields[hidden]{display:none}
 .wa-ic{width:18px;height:18px;border-radius:5px;flex:none}
 .btn--wa{gap:8px}
+
+/* ---------- aksi baris: edit & hapus ---------- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+th.acts-col,td.acts-col{width:1%;padding-left:6px;padding-right:12px;text-align:right;white-space:nowrap}
+td.acts-col{vertical-align:middle}
+.ract{display:inline-flex;gap:4px}
+.ibtn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);background:transparent;transition:background .2s,color .2s,transform .15s}
+.ibtn svg{width:19px;height:19px}
+.ibtn:hover{background:var(--ivory);color:var(--ink)}
+.ibtn--del:hover{background:rgba(196,43,28,.09);color:var(--bad)}
+.ibtn:active{transform:scale(.92)}
+.ibtn:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+@media (max-width:960px){
+  td.acts-col,th.acts-col{position:sticky;right:0;z-index:1;background:var(--card);box-shadow:-10px 0 12px -10px rgba(36,23,15,.18)}
+  th.acts-col{background:var(--ivory)}
+  .ibtn{width:40px;height:40px}
+}
+.rv__meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rv__meta .ract{margin-left:4px}
+
+/* ---------- dialog konfirmasi hapus ---------- */
+.cdlg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}
+.cdlg__bd{position:absolute;inset:0;background:rgba(26,18,12,.42);opacity:0;transition:opacity .25s}
+.cdlg__box{position:relative;width:min(400px,100%);padding:26px 24px 20px;border-radius:22px;background:var(--card);box-shadow:0 30px 60px -20px rgba(26,18,12,.45);text-align:center;transform:translateY(14px) scale(.97);opacity:0;transition:transform .3s var(--ease),opacity .25s}
+.cdlg.is-open .cdlg__bd{opacity:1}.cdlg.is-open .cdlg__box{transform:none;opacity:1}
+.cdlg__ic{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(196,43,28,.1);color:var(--bad)}
+.cdlg__ic svg{width:26px;height:26px}
+.cdlg h3{font-size:1.08rem;margin:0 0 6px}
+.cdlg p{margin:0 0 20px;color:var(--ink-2);font-size:.9rem;line-height:1.5}
+.cdlg__act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cdlg__act .btn{justify-content:center}
+
+/* ---------- ikon mata kata sandi ---------- */
+.pw{position:relative;display:block}
+.pw input{padding-right:48px;width:100%}
+.pw__eye{position:absolute;right:6px;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--ink-3);background:transparent}
+.pw__eye svg{width:21px;height:21px}
+.pw__eye:hover{color:var(--ink);background:var(--ivory)}
+.pw__eye[aria-pressed="true"]{color:var(--brand)}
+.cdlg .btn--bad{background:var(--bad);color:#fff;box-shadow:none}.cdlg .btn--bad:hover{background:#951c13}

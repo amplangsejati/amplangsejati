@@ -145,20 +145,20 @@
   function orderTable(list) {
     list.forEach(o => (ORDERS[o.kode] = o));
     if (!list.length) return '<p class="empty">Belum ada pesanan.</p>';
-    return `<div class="tbl-wrap"><table><thead><tr><th>Pesanan</th><th>Pelanggan</th><th class="r">Total</th><th>Pembayaran</th><th>Pengiriman</th></tr></thead><tbody>
+    return `<div class="tbl-wrap"><table><thead><tr><th>Pesanan</th><th>Pelanggan</th><th class="r">Total</th><th>Pembayaran</th><th>Pengiriman</th>${TH_ACT}</tr></thead><tbody>
       ${list.map(o => `<tr class="click" data-kode="${esc(o.kode)}" tabindex="0">
         <td><b>${esc(o.kode)}</b>${o.jenis === 'PO' ? ' ' + chip('PO', 'Pre-Order') : ''}<span class="sub">${tgl(o.waktu)}</span></td>
         <td>${esc(o.nama)}<span class="sub">${esc(o.zona)}</span></td>
         <td class="r num">${rp(o.total)}</td>
         <td>${chip(o.status_bayar)}${o.status_bayar === 'MENUNGGU' && o.bukti ? ' ' + chip('BUKTI', 'Ada bukti') : ''}</td>
-        <td>${o.status_bayar === 'BERHASIL' || o.status_kirim === 'SELESAI' ? chip(o.status_kirim) : '<span class="sub">—</span>'}</td></tr>`).join('')}
+        <td>${o.status_bayar === 'BERHASIL' || o.status_kirim === 'SELESAI' ? chip(o.status_kirim) : '<span class="sub">—</span>'}</td>${rowActs('pesanan ' + o.kode)}</tr>`).join('')}
     </tbody></table></div>`;
   }
   function bindOrderRows() {
-    $$('tr[data-kode]').forEach(tr => {
-      const open = () => openOrder(ORDERS[tr.dataset.kode]);
-      tr.addEventListener('click', open);
-      tr.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    bindRows('tr[data-kode]', tr => tr.dataset.kode, k => openOrder(ORDERS[k]), async k => {
+      const o = ORDERS[k];
+      if (!await confirmDel('Hapus pesanan ' + k + '?', `Pesanan ${o.nama} (${rp(o.total)}) beserta riwayat transaksinya akan dihapus permanen. Stok yang masih ditahan pesanan ini dikembalikan.`)) return;
+      const r = await call('admin.orderDelete', { kode: k }); toast(r.message); if (r.success) refreshList();
     });
   }
   const FILTERS = [['', 'Semua'], ['VERIFIKASI', 'Perlu verifikasi'], ['MENUNGGU', 'Menunggu bayar'], ['PERLU_KIRIM', 'Perlu dikirim'], ['PO', 'Pre-Order'], ['DIKIRIM', 'Dikirim'], ['SELESAI', 'Selesai'], ['KEDALUWARSA', 'Kedaluwarsa'], ['GAGAL', 'Gagal']];
@@ -244,6 +244,61 @@
     });
   }
   // konfirmasi dua langkah tanpa dialog (klik sekali lagi untuk yakin)
+  /* ---------- ikon & aksi baris (edit / hapus) ---------- */
+  const IC = {
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.7M6.6 6.9C4 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  const TH_ACT = '<th class="acts-col"><span class="sr-only">Aksi</span></th>';
+  const rowActs = label => `<td class="acts-col"><div class="ract"><button type="button" class="ibtn" data-act="edit" aria-label="Edit ${esc(label)}" title="Edit">${IC.edit}</button><button type="button" class="ibtn ibtn--del" data-act="del" aria-label="Hapus ${esc(label)}" title="Hapus">${IC.del}</button></div></td>`;
+  // pasang klik baris (= edit) + tombol pensil & tong sampah pada setiap baris tabel
+  function bindRows(sel, getKey, onEdit, onDel) {
+    $$(sel).forEach(tr => {
+      const key = getKey(tr), edit = () => onEdit(key);
+      tr.addEventListener('click', e => { if (!e.target.closest('.ract')) edit(); });
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === tr) edit(); });
+      $('[data-act="edit"]', tr).addEventListener('click', e => { e.stopPropagation(); edit(); });
+      $('[data-act="del"]', tr).addEventListener('click', e => { e.stopPropagation(); onDel(key, e.currentTarget); });
+    });
+  }
+  // dialog konfirmasi hapus
+  function confirmDel(title, msg) {
+    return new Promise(res => {
+      const d = document.createElement('div');
+      d.className = 'cdlg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = `<div class="cdlg__bd" data-no></div><div class="cdlg__box"><span class="cdlg__ic">${IC.del}</span><h3>${esc(title)}</h3><p>${esc(msg)}</p>
+        <div class="cdlg__act"><button type="button" class="btn btn--ghost" data-no>Batal</button><button type="button" class="btn btn--bad" data-yes>Ya, hapus</button></div></div>`;
+      document.body.appendChild(d);
+      requestAnimationFrame(() => d.classList.add('is-open'));
+      const done = v => { removeEventListener('keydown', key, true); d.classList.remove('is-open'); setTimeout(() => d.remove(), 250); res(v); };
+      const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+      addEventListener('keydown', key, true);
+      d.addEventListener('click', e => { if (e.target.closest('[data-yes]')) done(true); else if (e.target.closest('[data-no]')) done(false); });
+      setTimeout(() => $('[data-no].btn', d).focus(), 30);
+    });
+  }
+  // ikon mata pada kolom kata sandi
+  function addEyes(root) {
+    $$('input[type="password"]:not([data-eye])', root || document).forEach(inp => {
+      inp.dataset.eye = '1';
+      const wrap = document.createElement('span'); wrap.className = 'pw';
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pw__eye'; b.innerHTML = IC.eye;
+      b.setAttribute('aria-label', 'Tampilkan kata sandi'); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+        b.innerHTML = show ? IC.eyeOff : IC.eye; b.setAttribute('aria-pressed', String(show));
+        b.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        inp.focus({ preventScroll: true });
+      });
+      wrap.appendChild(b);
+    });
+  }
+  addEyes();
+  new MutationObserver(() => addEyes($('#page'))).observe($('#page'), { childList: true, subtree: true });
   function confirmInline(btn, msg) {
     if (btn.dataset.sure) return true;
     btn.dataset.sure = '1'; const old = btn.textContent; btn.textContent = 'Klik lagi untuk yakin';
@@ -265,11 +320,36 @@
         <div class="ph__act"><input type="month" id="tm" value="${m}" style="width:auto"></div></div>
       <div class="kpis"><div class="kpi"><small>Pembayaran diterima</small><b>${rp(ok.reduce((a, t) => a + t.jumlah, 0))}</b><em style="color:var(--ink-3)">${ok.length} transaksi</em></div>
         <div class="kpi"><small>Kedaluwarsa / gagal</small><b>${items.filter(t => t.status === 'KEDALUWARSA' || t.status === 'GAGAL').length}</b></div></div>
-      ${items.length ? `<div class="tbl-wrap"><table><thead><tr><th>Waktu</th><th>Pesanan</th><th class="r">Jumlah</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>
-        ${items.map(t => `<tr><td>${tgl(t.waktu)}</td><td><b>${esc(t.kode)}</b><span class="sub">${esc(t.nama)}</span></td><td class="r num">${rp(t.jumlah)}</td><td>${chip(t.status)}</td><td>${esc(t.catatan)}<span class="sub">oleh ${esc(t.oleh)}</span></td></tr>`).join('')}
+      ${items.length ? `<div class="tbl-wrap"><table><thead><tr><th>Waktu</th><th>Pesanan</th><th class="r">Jumlah</th><th>Status</th><th>Keterangan</th>${TH_ACT}</tr></thead><tbody>
+        ${items.map(t => `<tr class="click" data-tid="${esc(t.id)}" tabindex="0"><td>${tgl(t.waktu)}</td><td><b>${esc(t.kode)}</b><span class="sub">${esc(t.nama)}</span></td><td class="r num">${rp(t.jumlah)}</td><td>${chip(t.status)}</td><td>${esc(t.catatan)}<span class="sub">oleh ${esc(t.oleh)}</span></td>${rowActs('transaksi ' + t.kode)}</tr>`).join('')}
       </tbody></table></div>` : '<div class="card empty">Belum ada transaksi di bulan ini.</div>'}`;
     $('#tm').addEventListener('change', e => go('transaksi', { bulan: e.target.value }));
+    const TX = {}; items.forEach(t => (TX[t.id] = t));
+    bindRows('tr[data-tid]', tr => tr.dataset.tid, id => editTx(TX[id], m), async id => {
+      const t = TX[id];
+      if (!await confirmDel('Hapus catatan transaksi?', `Catatan ${t.status.toLowerCase()} ${rp(t.jumlah)} untuk pesanan ${t.kode} dihapus dari riwayat. Status pesanannya sendiri tidak berubah.`)) return;
+      const r = await call('admin.transactionDelete', { id, bulan: m }); if (!r.success) return toast(r.message);
+      toast('Transaksi dihapus.'); go('transaksi', { bulan: m });
+    });
   };
+  function editTx(t, m) {
+    openSheet('Ubah transaksi', `<form class="form" id="txf">
+      <dl class="kv"><dt>Pesanan</dt><dd><b>${esc(t.kode)}</b></dd><dt>Pelanggan</dt><dd>${esc(t.nama || '-')}</dd>
+        <dt>Jumlah</dt><dd><b>${rp(t.jumlah)}</b></dd><dt>Status</dt><dd>${chip(t.status)}</dd><dt>Waktu</dt><dd>${tgl(t.waktu)}</dd></dl>
+      <label class="fld"><span>Keterangan</span><textarea name="catatan" rows="3" maxlength="300">${esc(t.catatan || '')}</textarea><small>Jumlah & status mengikuti pesanan — ubah lewat halaman Pesanan.</small></label>
+      <p class="err" id="txErr" hidden></p>
+      <div class="acts"><button class="btn btn--primary" type="submit">Simpan</button><button class="btn btn--ghost" type="button" id="txOpen">Buka pesanan</button></div></form>`);
+    $('#txf').addEventListener('submit', async e => {
+      e.preventDefault(); const btn = $('button[type=submit]', e.target); busy(btn, true);
+      const r = await call('admin.transactionUpdate', { id: t.id, catatan: e.target.elements.catatan.value, bulan: m }); busy(btn, false);
+      if (!r.success) { $('#txErr').textContent = r.message; $('#txErr').hidden = false; return; }
+      toast('Keterangan disimpan.'); closeSheet(); go('transaksi', { bulan: m });
+    });
+    $('#txOpen').addEventListener('click', async () => {
+      const r = await call('admin.orders', { q: t.kode }); const o = r.success && r.data.items.find(x => x.kode === t.kode);
+      if (!o) return toast('Pesanan ini sudah tidak ada.'); ORDERS[o.kode] = o; openOrder(o);
+    });
+  }
 
   /* =========================================================
      PRODUK
@@ -283,14 +363,18 @@
     $('#page').innerHTML = `
       <div class="ph"><div><h1>Produk & stok</h1><p>Harga, stok, berat (untuk ongkir), dan pre-order. Stok berkurang otomatis saat ada pesanan siap kirim.</p></div>
         <div class="ph__act"><button class="btn btn--primary" id="addP">+ Tambah produk</button></div></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Produk</th><th class="r">Harga</th><th class="r">Berat</th><th class="r">Stok</th><th>Pre-Order</th><th>Status</th></tr></thead><tbody>
+      <div class="tbl-wrap"><table><thead><tr><th>Produk</th><th class="r">Harga</th><th class="r">Berat</th><th class="r">Stok</th><th>Pre-Order</th><th>Status</th>${TH_ACT}</tr></thead><tbody>
         ${PRODUK.map(p => `<tr class="click" data-pid="${esc(p.id)}" tabindex="0"><td><b>${esc(p.nama)} ${esc(p.ukuran)}</b><span class="sub">${esc(p.label)}</span></td>
           <td class="r num">${rp(p.harga)}</td><td class="r num">${p.berat_gram} g</td><td class="r num" style="color:${p.stok <= 5 ? 'var(--bad)' : 'inherit'}">${p.stok}</td>
           <td>${p.preorder ? chip('PO', p.po_kuota ? `Dibuka · ${p.po_terpakai}/${p.po_kuota}` : `Dibuka${p.po_terpakai ? ' · ' + p.po_terpakai + ' antre' : ''}`) : '<span class="sub">—</span>'}</td>
-          <td>${p.aktif ? chip('TAMPIL', 'Aktif') : chip('DISEMBUNYIKAN', 'Nonaktif')}</td></tr>`).join('')}
+          <td>${p.aktif ? chip('TAMPIL', 'Aktif') : chip('DISEMBUNYIKAN', 'Nonaktif')}</td>${rowActs(p.nama + ' ' + p.ukuran)}</tr>`).join('')}
       </tbody></table></div>`;
     $('#addP').addEventListener('click', () => editProduk({ aktif: true, fitur: [], urutan: PRODUK.length + 1 }));
-    $$('[data-pid]').forEach(tr => { const f = () => editProduk(PRODUK.find(p => p.id === tr.dataset.pid)); tr.addEventListener('click', f); tr.addEventListener('keydown', e => e.key === 'Enter' && f()); });
+    bindRows('tr[data-pid]', tr => tr.dataset.pid, id => editProduk(PRODUK.find(p => p.id === id)), async id => {
+      const p = PRODUK.find(x => x.id === id);
+      if (!await confirmDel(`Hapus ${p.nama} ${p.ukuran}?`, 'Produk dihapus dari toko. Bila sudah pernah dipesan, produk hanya dinonaktifkan agar riwayat pesanan tetap utuh.')) return;
+      const r = await call('admin.productDelete', { id }); toast(r.message); if (r.success) { PRODUK = r.data.items; renderProduk(); }
+    });
   }
   function editProduk(p) {
     openSheet(p.id ? 'Ubah produk' : 'Produk baru', `<form class="form" id="pf">
@@ -344,12 +428,16 @@
     $('#page').innerHTML = `
       <div class="ph"><div><h1>Ongkos kirim</h1><p>Ongkir = tarif per kg × berat pesanan (dibulatkan ke atas, minimal 1 kg).</p></div>
         <div class="ph__act"><button class="btn btn--primary" id="addZ">+ Tambah wilayah</button></div></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Wilayah</th><th class="r">Tarif / kg</th><th>Estimasi</th><th>Status</th></tr></thead><tbody>
-        ${ZONA.map(z => `<tr class="click" data-zid="${esc(z.id)}" tabindex="0"><td><b>${esc(z.nama)}</b></td><td class="r num">${z.tarif_per_kg ? rp(z.tarif_per_kg) : 'Gratis'}</td><td>${esc(z.estimasi)}</td><td>${z.aktif ? chip('TAMPIL', 'Aktif') : chip('DISEMBUNYIKAN', 'Nonaktif')}</td></tr>`).join('')}
+      <div class="tbl-wrap"><table><thead><tr><th>Wilayah</th><th class="r">Tarif / kg</th><th>Estimasi</th><th>Status</th>${TH_ACT}</tr></thead><tbody>
+        ${ZONA.map(z => `<tr class="click" data-zid="${esc(z.id)}" tabindex="0"><td><b>${esc(z.nama)}</b></td><td class="r num">${z.tarif_per_kg ? rp(z.tarif_per_kg) : 'Gratis'}</td><td>${esc(z.estimasi)}</td><td>${z.aktif ? chip('TAMPIL', 'Aktif') : chip('DISEMBUNYIKAN', 'Nonaktif')}</td>${rowActs(z.nama)}</tr>`).join('')}
       </tbody></table></div>
       <p class="muted" style="margin-top:12px;font-size:.84rem">Contoh: pesanan 1,25 kg ke wilayah bertarif Rp 18.000/kg → 2 kg × Rp 18.000 = Rp 36.000.</p>`;
     $('#addZ').addEventListener('click', () => editZona({ aktif: true, urutan: ZONA.length + 1 }));
-    $$('[data-zid]').forEach(tr => { const f = () => editZona(ZONA.find(z => z.id === tr.dataset.zid)); tr.addEventListener('click', f); tr.addEventListener('keydown', e => e.key === 'Enter' && f()); });
+    bindRows('tr[data-zid]', tr => tr.dataset.zid, id => editZona(ZONA.find(z => z.id === id)), async id => {
+      const z = ZONA.find(x => x.id === id);
+      if (!await confirmDel(`Hapus wilayah ${z.nama}?`, 'Wilayah ini tidak bisa dipilih lagi saat checkout. Pesanan lama tidak terpengaruh.')) return;
+      const r = await call('admin.zoneDelete', { id }); toast(r.message); if (r.success) { ZONA = r.data.items; renderZona(); }
+    });
   }
   function editZona(z) {
     openSheet(z.id ? 'Ubah wilayah' : 'Wilayah baru', `<form class="form" id="zf">
@@ -390,13 +478,12 @@
       <div class="grid">${list.length ? list.map(r => `
         <div class="card rv" data-rid="${esc(r.id)}">
           <div class="rv__top"><div><b>${esc(r.nama)}</b> <span class="muted">${esc(r.kota)}</span> ${r.terverifikasi ? '<span class="ver">✓ Pembeli terverifikasi</span>' : ''}<span class="sub">${tgl(r.waktu)}${r.kode ? ' · ' + esc(r.kode) : ''}</span></div>
-            <div><span class="stars">${st(r.rating)}</span> ${chip(r.status)}</div></div>
+            <div class="rv__meta"><span class="stars">${st(r.rating)}</span> ${chip(r.status)}<div class="ract"><button type="button" class="ibtn" data-act="edit" aria-label="Edit ulasan ${esc(r.nama)}" title="Edit">${IC.edit}</button><button type="button" class="ibtn ibtn--del" data-act="del" aria-label="Hapus ulasan ${esc(r.nama)}" title="Hapus">${IC.del}</button></div></div></div>
           <p>${esc(r.pesan)}</p>
           <label class="fld"><span>Balasan toko (opsional, tampil di bawah ulasan)</span><textarea rows="2" data-reply>${esc(r.balasan)}</textarea></label>
           <div class="acts">
             ${r.status !== 'TAMPIL' ? '<button class="btn btn--ok btn--sm" data-rs="TAMPIL">Setujui & tampilkan</button>' : '<button class="btn btn--ghost btn--sm" data-rs="TAMPIL">Simpan balasan</button>'}
-            ${r.status !== 'DISEMBUNYIKAN' ? '<button class="btn btn--ghost btn--sm" data-rs="DISEMBUNYIKAN">Sembunyikan</button>' : ''}
-            <button class="btn btn--bad btn--sm" data-rdel>Hapus</button></div>
+            ${r.status !== 'DISEMBUNYIKAN' ? '<button class="btn btn--ghost btn--sm" data-rs="DISEMBUNYIKAN">Sembunyikan</button>' : ''}</div>
         </div>`).join('') : '<div class="card empty">Tidak ada ulasan di kategori ini.</div>'}</div>`;
     $$('[data-rf]').forEach(b => b.addEventListener('click', () => { rvFilter = b.dataset.rf; renderUlasan(items); }));
     $$('[data-rid]').forEach(card => {
@@ -407,8 +494,29 @@
         if (!r.success) { busy(b, false); return toast(r.message); }
         toast(b.dataset.rs === 'TAMPIL' ? 'Ulasan tampil di website.' : 'Ulasan disembunyikan.'); renderUlasan(r.data.items);
       }));
-      const d = $('[data-rdel]', card);
-      d.addEventListener('click', async () => { if (!confirmInline(d, 'Ulasan akan dihapus permanen.')) return; const r = await call('admin.reviewDelete', { id }); if (r.success) { toast('Ulasan dihapus.'); renderUlasan(r.data.items); } });
+      const rv = items.find(x => x.id === id);
+      $('[data-act="edit"]', card).addEventListener('click', () => editUlasan(rv));
+      $('[data-act="del"]', card).addEventListener('click', async () => {
+        if (!await confirmDel(`Hapus ulasan dari ${rv.nama}?`, 'Ulasan dihapus permanen dan tidak tampil lagi di website.')) return;
+        const r = await call('admin.reviewDelete', { id }); if (r.success) { toast('Ulasan dihapus.'); renderUlasan(r.data.items); } else toast(r.message);
+      });
+    });
+  }
+  function editUlasan(rv) {
+    openSheet('Ubah ulasan', `<form class="form" id="uf">
+      <div class="row2"><label class="fld"><span>Nama</span><input name="nama" required maxlength="60" value="${esc(rv.nama)}"></label>
+        <label class="fld"><span>Kota</span><input name="kota" maxlength="60" value="${esc(rv.kota || '')}"></label></div>
+      <label class="fld"><span>Rating</span><select name="rating">${[5, 4, 3, 2, 1].map(n => `<option value="${n}"${rv.rating === n ? ' selected' : ''}>${'★'.repeat(n)} (${n})</option>`).join('')}</select></label>
+      <label class="fld"><span>Isi ulasan</span><textarea name="pesan" rows="4" maxlength="1000" required>${esc(rv.pesan)}</textarea></label>
+      <label class="fld"><span>Balasan toko</span><textarea name="balasan" rows="3" maxlength="600">${esc(rv.balasan || '')}</textarea></label>
+      <p class="err" id="uErr" hidden></p>
+      <div class="acts"><button class="btn btn--primary" type="submit">Simpan</button></div></form>`);
+    $('#uf').addEventListener('submit', async e => {
+      e.preventDefault(); const el = e.target.elements, btn = $('button[type=submit]', e.target); busy(btn, true);
+      const r = await call('admin.reviewUpdate', { id: rv.id, nama: el.nama.value, kota: el.kota.value, rating: el.rating.value, pesan: el.pesan.value, balasan: el.balasan.value });
+      busy(btn, false);
+      if (!r.success) { $('#uErr').textContent = r.message; $('#uErr').hidden = false; return; }
+      toast('Ulasan disimpan.'); closeSheet(); renderUlasan(r.data.items);
     });
   }
 
