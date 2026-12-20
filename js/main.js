@@ -415,13 +415,14 @@
 
   /* ---- posisi melayang akhir: busur di sekitar mulut kemasan, berlapis kedalaman ---- */
   function planSticks(g, n) {
-    const base = g.pw * (small() ? 0.3 : 0.27), half = g.pw / 2, reach = Math.min(g.W / 2 - base * 0.85, g.pw * 0.95), roomSide = reach - half * 1.02;
+    // panjang amplang tumpah ≈ amplang di dalam kemasan (±17% lebar kemasan); yang di depan sedikit lebih besar karena lebih dekat
+    const base = g.pw * 0.18, half = g.pw / 2, reach = Math.min(g.W / 2 - base * 0.85, g.pw * 0.95), roomSide = reach - half * 1.02;
     return Array.from({ length: n }, (_, i) => {
       const side = i % 2 ? 1 : -1, z = (i + rand(0.1, 0.9)) / n;      // 0 = jauh (belakang) … 1 = dekat (depan)
       let front = z > 0.42, tx;
       if (!front && roomSide > base * 0.45) tx = g.cx + side * (half * 1.02 + Math.pow(Math.random(), 1.4) * roomSide);
       else { front = true; tx = g.cx + side * (half * 0.1 + Math.pow(Math.random(), 1.2) * (reach - half * 0.1)); }
-      const sc = 0.88 + z * 0.3, m = base * sc * 0.5;
+      const sc = 0.9 + z * 0.25, m = base * sc * 0.5;
       tx = clamp(tx, m, g.W - m);
       const ty = g.floorY + (z - 0.45) * 46 * g.u;                     // lantai: belakang sedikit lebih tinggi, depan lebih rendah
       return { tx, ty, z, front, sc, base, tilt: rand(-18, 18), blur: 0 };
