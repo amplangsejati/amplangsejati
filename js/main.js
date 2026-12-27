@@ -630,6 +630,7 @@
     [packClosed, flapL, flapR, backFilm].forEach(im => (im.src = src));
     pack.style.setProperty('--ar', ar); pack.style.setProperty('--pack-src', `url("${new URL(src, location.href).href}")`);
     packClosed.alt = 'Kemasan Amplang Sejati ' + (p ? p.ukuran : '');
+    pack.dataset.size = p ? (p.berat_gram >= 1000 ? 'l' : p.berat_gram <= 250 ? 's' : 'm') : 'm';
   }
   // debu halus saat kemasan baru mendarat
   function splash() {
@@ -639,9 +640,9 @@
   const lineup = $('#lineup'), luRow = $('#luRow'), arch = $('.stage__arch'), podium = $('.podium');
   // foto panggung (lengkung + daun + podium). podY = garis berdiri kemasan di permukaan podium, podW = lebar podium (px foto)
   const STAGE_BG = {
-    sq: { src: 'assets/img/panggung.webp',       w: 1254, h: 1254, podY: 996,  podW: 860 },
-    pt: { src: 'assets/img/panggung-hp.webp',    w: 1086, h: 1448, podY: 1100, podW: 855 },
-    wd: { src: 'assets/img/panggung-lebar.webp', w: 2000, h: 1254, podY: 996,  podW: 860 }
+    sq: { src: 'assets/img/panggung.webp',       w: 1254, h: 1254, podY: 996,  podW: 860, face: 42 },
+    pt: { src: 'assets/img/panggung-hp.webp',    w: 1086, h: 1448, podY: 1100, podW: 855, face: 44 },
+    wd: { src: 'assets/img/panggung-lebar.webp', w: 2000, h: 1254, podY: 996,  podW: 860, face: 42 }
   };
   function fitStage() {
     const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
@@ -652,6 +653,9 @@
     const big = Math.max(...P().map(x => packFor(x)[1]), 0.72);
     const packH = Math.min(podW * 0.62 / big, (H - floor) * 0.84);
     stage.style.setProperty('--floor', floor.toFixed(1) + 'px');
+    stage.style.setProperty('--pod-w', podW.toFixed(1) + 'px');
+    stage.style.setProperty('--pod-d', (b.face * sc).toFixed(1) + 'px');
+    stage.style.setProperty('--pack-hs', packH.toFixed(1) + 'px');
     [product, lineup].forEach(el => el.style.setProperty('--pack-h', packH.toFixed(1) + 'px'));
   }
   if ('ResizeObserver' in window) new ResizeObserver(() => { try { fitStage(); } catch (e) {} }).observe(stage);
