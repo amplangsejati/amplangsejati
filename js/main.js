@@ -315,7 +315,8 @@
     // 2. Kartu produk: kartu naik pelan, kemasan zoom perlahan (proporsi tetap)
     Reveal.add($('.sc'), [
       { t: '.sc', from: { autoAlpha: 0, y: 60 }, dur: 1.1, ease: 'power3.out' },
-      { t: '#product', from: { autoAlpha: 0, scale: 0.86 }, dur: 1.5, ease: 'expo.out', at: 0.18 }
+      { t: '#product', from: { autoAlpha: 0, scale: 0.86 }, dur: 1.5, ease: 'expo.out', at: 0.18 },
+      { t: '#luRow', from: { autoAlpha: 0 }, dur: 1.2, ease: 'power2.out', at: 0.5 }
     ]);
     // 4. Tentang kami: gambar dari kiri, judul & deskripsi dari kanan, keunggulan satu per satu
     const copy = $('.story__copy'), sh = $('h2', copy);
@@ -390,7 +391,6 @@
   gsap.set(shadowWrap, { transformOrigin: '50% 100%' });
 
   let state = 'idle', tl = null, idleAmb = [], sticks = [], ambs = [], piecesReady = false, idleTweens = [];
-  $('#hintText').textContent = FINE.matches ? 'Klik kemasan untuk membukanya' : 'Ketuk kemasan untuk membukanya';
   const small = () => stage.clientWidth < 520;
   const SHADOW = 'drop-shadow(0 5px 4px rgba(80,45,15,.22))';
   const counts = () => (small() ? { sticks: 7 } : { sticks: 10 });
@@ -580,10 +580,14 @@
     } });
   }
   function activate() { if (state === 'busy' || switching) return; if (state === 'done') { closePack(); return; } explode(); }
-  product.addEventListener('click', activate);
-  product.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
-  product.addEventListener('pointerenter', buildPieces, { once: true });
-  resetBtn.addEventListener('click', () => closePack());
+  // animasi buka kemasan dinonaktifkan (tampilan dibuat lebih tenang); kode tetap ada bila ingin diaktifkan lagi
+  const OPEN_ENABLED = false;
+  if (OPEN_ENABLED) {
+    product.addEventListener('click', activate);
+    product.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+    product.addEventListener('pointerenter', buildPieces, { once: true });
+    resetBtn && resetBtn.addEventListener('click', () => closePack());
+  }
 
   /* ---- interaksi mouse (parallax kedalaman) & scroll ---- */
   if (!REDUCE) {
@@ -600,7 +604,7 @@
       stage.addEventListener('pointerleave', () => { [qf, qb].forEach(q => { q[0](0); q[1](0); }); qt[0](0); qt[1](0); });
       let lastPoke = 0;
       product.addEventListener('pointerenter', () => {   // plastik "berkerisik" saat disentuh kursor
-        if (state !== 'idle' || switching || performance.now() - lastPoke < 1600) return; lastPoke = performance.now();
+        if (!OPEN_ENABLED || state !== 'idle' || switching || performance.now() - lastPoke < 1600) return; lastPoke = performance.now();
         gsap.fromTo(crinkle, { autoAlpha: 0, backgroundPosition: '130% 0%' }, { autoAlpha: 0.7, backgroundPosition: '-30% 0%', duration: 0.9, ease: 'sine.inOut', onComplete: () => gsap.to(crinkle, { autoAlpha: 0, duration: 0.3 }) });
       });
     }
@@ -609,14 +613,14 @@
     const pst = { trigger: stage, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true };
     gsap.fromTo([product, layerBack], { y: () => pd() }, { y: () => -pd(), ease: 'none', scrollTrigger: pst });
     gsap.fromTo(layerFront, { y: () => pd() * 1.25 }, { y: () => -pd() * 1.25, ease: 'none', scrollTrigger: { ...pst } });
-    ScrollTrigger.create({ trigger: stage, start: 'top 55%', once: true, onEnter: () => setTimeout(tease, 350) });
   }
 
   /* ---------------- pilihan ukuran & detail ---------------- */
   const sizes = $('#sizes'), qtyOut = $('#qtyOut');
   let cur = 0, qty = 1, shownPrice = 0, switching = false;
   const P = () => CAT.products;
-  const packScale = p => { const max = Math.max(...P().map(x => x.berat_gram || 1)); return 0.8 + 0.2 * ((p.berat_gram || max) / max); };
+  // skala tinggi kemasan sebanding beratnya (kemasan terbesar = 1) — dipakai kemasan aktif & jajaran perbandingan
+  const packScale = p => { const max = Math.max(...P().map(x => x.berat_gram || 1)); return 0.66 + 0.34 * ((p.berat_gram || max) / max); };
   // foto kemasan per ukuran (dipilih dari berat produk)
   const PACK_IMG = { 250: ['assets/kemasan-250.webp', 579 / 1000], 500: ['assets/kemasan-500.webp', 726 / 1000], 1000: ['assets/kemasan-1000.webp', 713 / 1000] };
   Object.keys(PACK_IMG).forEach(k => { const im = new Image(); im.src = PACK_IMG[k][0]; });
@@ -631,6 +635,46 @@
   function splash() {
     gsap.fromTo('#stageDust', { autoAlpha: 0, scaleX: 0.5, scaleY: 0.5 }, { autoAlpha: 0.7, scaleX: 1, scaleY: 1, duration: 0.3, ease: 'power2.out', onComplete: () => gsap.to('#stageDust', { autoAlpha: 0, duration: 0.9, ease: 'power1.out' }) });
   }
+  /* ---- jajaran perbandingan ukuran (karosel): aktif di tengah, ukuran lain mengintip di samping ---- */
+  const lineup = $('#lineup'), luRow = $('#luRow'), arch = $('.stage__arch'), podium = $('.podium');
+  let LU = [];
+  function buildLineup() {
+    luRow.innerHTML = '';
+    LU = P().map((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lu'; b.dataset.i = i;
+      b.setAttribute('aria-label', `Pilih ukuran ${p.ukuran}, ${rupiah(p.harga)}`);
+      b.innerHTML = `<img src="${packFor(p)[0]}" alt="" loading="lazy" decoding="async"><span class="lu__lbl">${esc(p.ukuran)}${p.stok <= 0 && poOpen(p) ? '<em>PO</em>' : ''}</span>`;
+      luRow.appendChild(b);
+      return { el: b, img: $('img', b), p };
+    });
+    layoutLineup();
+  }
+  const rowX = i => stage.clientWidth / 2 - LU[i].c;
+  // bingkai lengkung & panggung mengikuti ukuran kemasan aktif → ukuran lain selalu di luar bingkai
+  const archSize = i => ({ width: LU[i].w * (small() ? 1.26 : 1.36), height: Math.min(lineup.offsetTop + lineup.offsetHeight - 18, LU[i].h * 1.2 + 24) });
+  const podSize = i => ({ width: LU[i].w * 1.6 });
+  function layoutLineup() {
+    if (!LU.length) return;
+    const H = lineup.clientHeight, gap = H * (small() ? 0.09 : 0.13);
+    let x = 0;
+    LU.forEach(o => {
+      o.h = H * packScale(o.p); o.w = o.h * packFor(o.p)[1]; o.c = x + o.w / 2; x += o.w + gap;
+      Object.assign(o.el.style, { height: o.h + 'px', width: o.w + 'px', left: o.c - o.w / 2 + 'px' });
+    });
+    gsap.set(luRow, { x: rowX(cur) });
+    gsap.set(arch, archSize(cur)); gsap.set(podium, podSize(cur));
+    LU.forEach((o, k) => { o.el.classList.toggle('is-active', k === cur); gsap.set(o.el, { autoAlpha: k === cur ? 0 : 1 }); gsap.set(o.img, { opacity: k === cur ? 1 : 0.5 }); o.el.tabIndex = k === cur ? -1 : 0; });
+  }
+  luRow.addEventListener('click', e => { const b = e.target.closest('.lu'); if (b) switchTo(+b.dataset.i); });
+  // geser kiri/kanan di HP untuk ganti ukuran
+  let tx0 = null, ty0 = 0;
+  stage.addEventListener('touchstart', e => { if (state !== 'idle' || switching) return; tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (tx0 == null) return; const t = e.changedTouches[0], dx = t.clientX - tx0, dy = t.clientY - ty0; tx0 = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) switchTo(clamp(cur + (dx < 0 ? 1 : -1), 0, P().length - 1));
+  }, { passive: true });
+
   function movePill() {
     const b = $$('.size', sizes)[cur], pill = $('#pill');
     if (!b || !pill) return;
@@ -655,12 +699,16 @@
     $('#stagePo').hidden = !po;
     renderStock(p, po);
     $('#pDesc').textContent = p.deskripsi || '';
-    const ul = $('#pFeat'); ul.textContent = '';
-    (p.fitur || []).forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.appendChild(li); });
     qty = 1; qtyOut.textContent = '1';
     $('#addBtn').disabled = maxQty(p) <= 0;
     updatePo();
     setPrice(p.harga, animate);
+  }
+  // ukuran dengan harga per gram termurah → lencana "Paling Hemat" (dihitung, bukan ditebak)
+  function bestDeal() {
+    let k = -1, best = Infinity;
+    P().forEach((x, i) => { const g = x.berat_gram > 0 ? x.harga / x.berat_gram : Infinity; if (g < best - 1e-9) { best = g; k = i; } });
+    return k;
   }
   // indikator sisa stok untuk pembeli (bar relatif terhadap stok terbesar, min. 50)
   function renderStock(p, po) {
@@ -668,7 +716,7 @@
     const ref = Math.max(50, ...P().map(x => x.stok || 0));
     let lbl, val, k, mode;
     if (p.stok > 0) { lbl = 'Sisa stok siap kirim'; val = `${p.stok} kemasan`; k = p.stok / ref; mode = p.stok <= 5 ? 'low' : 'ok'; }
-    else if (po) { lbl = 'Stok siap kirim habis'; val = p.po_sisa != null ? `Kuota PO tersisa ${p.po_sisa}` : 'Pre-Order dibuka'; k = p.po_sisa != null && p.po_kuota ? p.po_sisa / p.po_kuota : 1; mode = 'po'; }
+    else if (po) { lbl = p.po_kuota ? `Kuota PO: ${p.po_kuota} kemasan` : 'Stok siap kirim habis'; val = p.po_sisa != null ? `Tersisa ${p.po_sisa}` : 'Pre-Order dibuka'; k = p.po_sisa != null && p.po_kuota ? p.po_sisa / p.po_kuota : 1; mode = 'po'; }
     else { lbl = 'Stok'; val = 'Habis'; k = 0; mode = 'out'; }
     box.hidden = false; box.dataset.mode = mode;
     $('#pStockLbl').textContent = lbl; $('#pStockN').textContent = val;
@@ -680,42 +728,52 @@
     const po = isPO(p, qty);
     $('#addLbl').textContent = po ? 'Pesan Pre-Order' : 'Tambah ke Keranjang';
     $('#addBtn').classList.toggle('is-po', po);
-    box.hidden = !po;
-    if (po) box.innerHTML = `<b><i></i>Pre-Order</b><span>${p.stok > 0 ? `Stok siap kirim tinggal ${p.stok}. Jumlah ${qty} kemasan dipesan sebagai pre-order. ` : ''}${esc(p.po_estimasi || 'Dikirim setelah selesai diproduksi')}.${p.po_sisa != null ? ` Sisa kuota ${p.po_sisa} kemasan.` : ''}</span>`;
+    // kartu info pengiriman: estimasi untuk pre-order, "siap dikirim" untuk stok yang ada
+    const est = String(p.po_estimasi || 'Dikirim setelah selesai diproduksi').replace(/^dikirim\s+/i, '');
+    const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    const BOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z M3.5 7.5L12 11.5l8.5-4M12 11.5v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+    box.hidden = maxQty(p) <= 0 && !po;
+    box.classList.toggle('is-ready', !po);
+    box.innerHTML = po
+      ? `<i class="po-note__ic">${CAL}</i><div><b>Estimasi Pengiriman</b><span>${esc(est.charAt(0).toUpperCase() + est.slice(1))}${p.stok > 0 ? ` · ${p.stok} kemasan siap kirim, sisanya pre-order` : ''}</span></div>`
+      : `<i class="po-note__ic">${BOX}</i><div><b>Siap Dikirim</b><span>Dikemas setelah pembayaran dikonfirmasi</span></div>`;
   }
   function renderSizes() {
     sizes.style.setProperty('--n', P().length);
+    const deal = P().length > 1 ? bestDeal() : -1;
+    const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5L3 8z" fill="currentColor"/></svg>';
+    sizes.classList.toggle('has-deal', deal >= 0);
     sizes.innerHTML = '<span class="sizes__pill" id="pill" aria-hidden="true"></span>' + P().map((p, i) =>
-      `<button class="size" type="button" role="tab" data-i="${i}" aria-selected="${i === cur}"><b>${esc(p.ukuran)}</b><small>${rupiah(p.harga)}</small>${p.stok <= 0 && poOpen(p) ? '<em class="size__po">PO</em>' : ''}</button>`).join('');
+      `<button class="size${i === deal ? ' has-deal' : ''}" type="button" role="tab" data-i="${i}" aria-selected="${i === cur}">${i === deal ? `<span class="size__deal">${CROWN}Paling Hemat</span>` : ''}<b>${esc(p.ukuran)}${p.stok <= 0 && poOpen(p) ? '<em class="size__po">PO</em>' : ''}</b><small>${rupiah(p.harga)}</small><i class="size__ok" aria-hidden="true"></i></button>`).join('');
     requestAnimationFrame(movePill);
   }
   function switchTo(i) {
     if (i === cur || switching || !P()[i]) return;
+    const from = cur;
     const go = () => {
       switching = true; cur = i;
       $$('.size', sizes).forEach((b, k) => b.setAttribute('aria-selected', String(k === cur)));
       movePill();
-      if (REDUCE) { fillPanel(false); setPackImage(P()[cur]); gsap.set(packSize, { scale: packScale(P()[cur]) }); switching = false; return; }
-      const fields = $$('[data-f]', $('#panelBody'));
-      gsap.timeline({ onComplete: () => (switching = false) })
-        // 1. kemasan lama terangkat & menghilang — bayangan ikut mengecil dan pudar
-        .to(fields, { y: -10, autoAlpha: 0, duration: 0.28, stagger: 0.02, ease: 'power2.in' }, 0)
-        .to(pack, { y: -38, rotation: -2.5, scale: 0.95, autoAlpha: 0, duration: 0.44, ease: 'power2.in' }, 0)
-        .to(shadowWrap, { scaleX: 0.5, scaleY: 0.6, autoAlpha: 0, duration: 0.44, ease: 'power2.in' }, 0)
-        // 2. ganti foto sesuai ukuran
-        .add(() => { fillPanel(true); setPackImage(P()[cur]); })
-        .set(packSize, { scale: packScale(P()[cur]) })
-        // 3. kemasan baru turun dengan gravitasi; bayangan tumbuh seiring mendekat ke lantai
-        .fromTo(pack, { y: -84, rotation: 2, scale: 0.98 }, { y: 0, rotation: 0, scale: 1, duration: 0.58, ease: 'power2.in' }, '-=0.08')
-        .fromTo(pack, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.22, ease: 'power1.out' }, '<')
-        .fromTo(shadowWrap, { scaleX: 0.4, scaleY: 0.5, autoAlpha: 0 }, { scaleX: 1, scaleY: 1, autoAlpha: 1, duration: 0.58, ease: 'power2.in' }, '<')
-        .addLabel('land')
-        .to(pack, { scaleX: 1.022, scaleY: 0.978, duration: 0.1, ease: 'power1.out', transformOrigin: '50% 100%' }, 'land')
-        .to(pack, { scaleX: 1, scaleY: 1, duration: 0.75, ease: 'elastic.out(1, 0.6)' }, 'land+=0.1')
-        .to(shadowWrap, { scaleX: 1.05, duration: 0.1, ease: 'power1.out' }, 'land')
-        .to(shadowWrap, { scaleX: 1, duration: 0.6, ease: 'power2.out' }, 'land+=0.1')
-        .add(() => splash(), 'land')
-        .fromTo(fields, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.045, ease: 'expo.out' }, 'land-=0.15');
+      if (REDUCE) { fillPanel(false); setPackImage(P()[cur]); gsap.set(packSize, { scale: packScale(P()[cur]) }); layoutLineup(); switching = false; return; }
+      const fields = $$('[data-f]', $('#panelBody')), A = LU[from], B = LU[cur];
+      if (!A || !B) { fillPanel(true); setPackImage(P()[cur]); gsap.set(packSize, { scale: packScale(P()[cur]) }); layoutLineup(); switching = false; return; }
+      gsap.timeline({ onComplete: () => { switching = false; layoutLineup(); } })
+        .to(fields, { y: -10, autoAlpha: 0, duration: 0.26, stagger: 0.02, ease: 'power2.in' }, 0)
+        // 1. kemasan aktif "turun panggung": diganti kembarannya di jajaran agar bisa ikut bergeser
+        .add(() => { A.el.classList.remove('is-active'); gsap.set(A.el, { autoAlpha: 1 }); gsap.set(A.img, { opacity: 1 }); }, 0)
+        .to([pack, shadowWrap], { autoAlpha: 0, duration: 0.16, ease: 'power1.out' }, 0)
+        // 2. jajaran bergeser sampai ukuran baru di tengah; yang lama meredup, yang baru menyala
+        .to(luRow, { x: rowX(cur), duration: 0.8, ease: 'power3.inOut' }, 0.04)
+        .to(arch, { ...archSize(cur), duration: 0.8, ease: 'power3.inOut' }, 0.04)
+        .to(podium, { ...podSize(cur), duration: 0.8, ease: 'power3.inOut' }, 0.04)
+        .to(A.img, { opacity: 0.5, duration: 0.6, ease: 'power2.inOut' }, 0.1)
+        .to(B.img, { opacity: 1, duration: 0.6, ease: 'power2.inOut' }, 0.1)
+        .add(() => B.el.classList.add('is-active'), 0.3)
+        .add(() => { fillPanel(true); setPackImage(P()[cur]); gsap.set(packSize, { scale: packScale(P()[cur]) }); }, 0.5)
+        // 3. kemasan interaktif muncul tepat di posisi kembarannya
+        .fromTo([pack, shadowWrap], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'power1.out' }, 0.84)
+        .to(B.el, { autoAlpha: 0, duration: 0.25, ease: 'power1.out' }, 0.84)
+        .fromTo(fields, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.045, ease: 'expo.out' }, 0.55);
     };
     state === 'idle' ? go() : closePack(go, true);
   }
@@ -734,7 +792,7 @@
   addEventListener('resize', () => {
     clearTimeout(rzT);
     rzT = setTimeout(() => {
-      movePill();
+      movePill(); if (!switching) layoutLineup();
       if (Math.abs(stage.clientWidth - lastW) < 30) return;
       lastW = stage.clientWidth; buildAmbient();
       if (state === 'done') { resetScene(); state = 'busy'; runReduced(); }
@@ -742,7 +800,7 @@
   });
   if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { stage.classList.toggle('st-paused', !en.isIntersecting); idleAmb.forEach(t => { if (!t.scrollTrigger) en.isIntersecting ? t.resume() : t.pause(); }); }).observe(stage);
   buildAmbient();
-  addEventListener('load', () => { ScrollTrigger.refresh(); ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(buildPieces); });
+  addEventListener('load', () => { ScrollTrigger.refresh(); });
 
   /* =========================================================
      KERANJANG
@@ -1060,7 +1118,7 @@
     if (!P().length) { sizes.innerHTML = '<span class="sizes__load">Produk belum tersedia.</span>'; return; }
     if (first) { const b = P().findIndex(p => p.terlaris); cur = b > -1 ? b : 0; gsap.set(packSize, { scale: packScale(P()[cur]) }); setPackImage(P()[cur]); }
     cur = Math.min(cur, P().length - 1);
-    renderSizes(); fillPanel(false); renderCart();
+    renderSizes(); fillPanel(false); renderCart(); buildLineup();
     $$('[data-wa]').forEach(a => (a.href = waUrl(CAT.toko.wa, '')));
     const waTxt = String(CAT.toko.wa || '').replace(/^62(\d{3})(\d{4})(\d+)$/, '+62 $1-$2-$3');
     $$('[data-wa-label]').forEach(el => (el.textContent = waTxt.startsWith('+') ? waTxt : '+' + waTxt));

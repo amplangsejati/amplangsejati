@@ -108,9 +108,13 @@
 
     <div class="sc" data-reveal>
       <div class="stage" id="stage">
+        <!-- latar studio: lengkung bingkai, lantai, dan panggung kecil untuk kemasan aktif -->
+        <div class="stage__bg" aria-hidden="true"><span class="stage__arch"></span><span class="stage__floor"></span><img class="podium" src="assets/img/podium.webp" alt="" width="1100" height="229" decoding="async"></div>
         <div class="layer" id="ambient" aria-hidden="true"></div>
         <div class="layer layer--back" id="layerBack" aria-hidden="true"></div>
-        <div class="product" id="product" role="button" tabindex="0" aria-label="Kemasan Amplang Sejati. Klik untuk membuka.">
+        <!-- jajaran perbandingan ukuran: kemasan lain di samping, skala sebanding -->
+        <div class="lineup" id="lineup"><div class="lineup__row" id="luRow" role="group" aria-label="Bandingkan ukuran kemasan"></div></div>
+        <div class="product" id="product" role="img" aria-label="Kemasan Amplang Sejati">
           <div class="product__size" id="packSize">
             <div class="product__float">
               <div class="product__hover">
@@ -129,12 +133,7 @@
           </div>
         </div>
         <div class="layer layer--front" id="layerFront" aria-hidden="true"></div>
-        <span class="stage__po" id="stagePo" hidden><i></i>Pre-Order</span>
-        <p class="stage__hint" id="stageHint"><span class="pulse"></span><span id="hintText">Klik kemasan untuk membukanya</span></p>
-        <button class="stage__reset" id="resetBtn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Kemas ulang
-        </button>
+        <div class="stage__badges"><span class="stage__po" id="stagePo" hidden><i></i>Pre-Order</span></div>
       </div>
 
       <div class="panel">
@@ -149,8 +148,7 @@
           </div>
           <p class="panel__price" data-f id="pPrice">&nbsp;</p>
           <p class="panel__desc" data-f id="pDesc"></p>
-          <ul class="panel__feat" data-f id="pFeat"></ul>
-          <div class="po-note" data-f id="pPo" hidden></div>
+                    <div class="po-note" data-f id="pPo" hidden></div>
           <div class="panel__buy" data-f>
             <div class="qty" id="qty">
               <button type="button" data-step="-1" aria-label="Kurangi jumlah">−</button>
@@ -158,8 +156,8 @@
               <button type="button" data-step="1" aria-label="Tambah jumlah">+</button>
             </div>
             <button class="btn btn--primary btn--grow" id="addBtn" type="button" disabled>
+              <svg class="btn__cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6" cy="20" r="1.4" fill="currentColor"/><circle cx="17.4" cy="20" r="1.4" fill="currentColor"/></svg>
               <span id="addLbl">Tambah ke Keranjang</span>
-              <i class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i>
             </button>
           </div>
         </div>
