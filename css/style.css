@@ -620,3 +620,10 @@ h2 em{color:var(--ink-2)}
   .size__ok{right:4px;width:18px;height:18px;margin-top:-9px;background-size:11px}
   .size__po{font-size:.54rem;padding:1px 5px}
 }
+
+/* ===== latar foto panggung (lengkung, daun, podium) ===== */
+.stage{background-color:#EAD8C2;background-size:cover;background-position:50% 100%;background-repeat:no-repeat}
+.stage .stage__bg,.stage .lineup{display:none}
+.product{bottom:var(--floor,17%)}
+.stage .product__float,.stage .product__shadow{animation:none}   /* kemasan berdiri tenang di podium, tidak melayang */
+@media (min-width:1025px){.stage{min-height:700px}}   /* tinggi tetap → podium tidak bergeser saat ganti ukuran */

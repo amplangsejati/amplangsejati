@@ -595,7 +595,7 @@
       const qf = [gsap.quickTo(layerFront, 'x', { duration: 0.9, ease: 'power3' }), gsap.quickTo(layerFront, 'yPercent', { duration: 0.9, ease: 'power3' })];
       const qb = [gsap.quickTo(layerBack, 'x', { duration: 1.1, ease: 'power3' }), gsap.quickTo(layerBack, 'yPercent', { duration: 1.1, ease: 'power3' })];
       const qt = [gsap.quickTo(product, 'rotationY', { duration: 1, ease: 'power3' }), gsap.quickTo(product, 'rotationX', { duration: 1, ease: 'power3' })];
-      gsap.set(product, { transformPerspective: 1000 });
+      gsap.set(product, { transformPerspective: 1000, transformOrigin: '50% 100%' });
       stage.addEventListener('pointermove', e => {
         const r = stage.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width - 0.5, my = (e.clientY - r.top) / r.height - 0.5;
         qf[0](mx * 26); qf[1](my * 2.4); qb[0](-mx * 8); qb[1](-my * 0.75);
@@ -611,7 +611,7 @@
     // parallax ringan: kemasan & amplangnya bergerak bersama sedikit lebih lambat dari kartu (amplang depan sedikit lebih jauh)
     const pd = () => stage.clientHeight * (innerWidth < 861 ? 0.02 : 0.035);
     const pst = { trigger: stage, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true };
-    gsap.fromTo([product, layerBack], { y: () => pd() }, { y: () => -pd(), ease: 'none', scrollTrigger: pst });
+    gsap.fromTo(layerBack, { y: () => pd() }, { y: () => -pd(), ease: 'none', scrollTrigger: pst });
     gsap.fromTo(layerFront, { y: () => pd() * 1.25 }, { y: () => -pd() * 1.25, ease: 'none', scrollTrigger: { ...pst } });
   }
 
@@ -637,6 +637,24 @@
   }
   /* ---- jajaran perbandingan ukuran (karosel): aktif di tengah, ukuran lain mengintip di samping ---- */
   const lineup = $('#lineup'), luRow = $('#luRow'), arch = $('.stage__arch'), podium = $('.podium');
+  // foto panggung (lengkung + daun + podium). podY = garis berdiri kemasan di permukaan podium, podW = lebar podium (px foto)
+  const STAGE_BG = {
+    sq: { src: 'assets/img/panggung.webp',       w: 1254, h: 1254, podY: 996,  podW: 860 },
+    pt: { src: 'assets/img/panggung-hp.webp',    w: 1086, h: 1448, podY: 1100, podW: 855 },
+    wd: { src: 'assets/img/panggung-lebar.webp', w: 2000, h: 1254, podY: 996,  podW: 860 }
+  };
+  function fitStage() {
+    const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+    const ar = W / H, key = ar < 0.86 ? 'pt' : ar > 1.3 ? 'wd' : 'sq', b = STAGE_BG[key];
+    if (stage.dataset.bg !== key) { stage.dataset.bg = key; stage.style.backgroundImage = `url("${b.src}")`; }
+    const sc = Math.max(W / b.w, H / b.h);                     // background-size: cover, rata bawah
+    const floor = (b.h - b.podY) * sc, podW = b.podW * sc;
+    const big = Math.max(...P().map(x => packFor(x)[1]), 0.72);
+    const packH = Math.min(podW * 0.62 / big, (H - floor) * 0.84);
+    stage.style.setProperty('--floor', floor.toFixed(1) + 'px');
+    [product, lineup].forEach(el => el.style.setProperty('--pack-h', packH.toFixed(1) + 'px'));
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(() => { try { fitStage(); } catch (e) {} }).observe(stage);
   let LU = [];
   function buildLineup() {
     luRow.innerHTML = '';
@@ -655,6 +673,7 @@
   const archSize = i => ({ width: LU[i].w * (small() ? 1.26 : 1.36), height: Math.min(lineup.offsetTop + lineup.offsetHeight - 18, LU[i].h * 1.2 + 24) });
   const podSize = i => ({ width: LU[i].w * 1.6 });
   function layoutLineup() {
+    fitStage();
     if (!LU.length) return;
     const H = lineup.clientHeight, gap = H * (small() ? 0.09 : 0.13);
     let x = 0;
@@ -756,6 +775,18 @@
       movePill();
       if (REDUCE) { fillPanel(false); setPackImage(P()[cur]); gsap.set(packSize, { scale: packScale(P()[cur]) }); layoutLineup(); switching = false; return; }
       const fields = $$('[data-f]', $('#panelBody')), A = LU[from], B = LU[cur];
+      if (A && B) {
+        const s0 = packScale(P()[from]), s1 = packScale(P()[cur]);
+        gsap.timeline({ onComplete: () => { switching = false; layoutLineup(); } })
+          .to(fields, { y: -10, autoAlpha: 0, duration: 0.26, stagger: 0.02, ease: 'power2.in' }, 0)
+          .to([pack, shadowWrap], { autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 0)
+          .to(packSize, { scale: s0 * 0.94, duration: 0.22, ease: 'power2.in' }, 0)
+          .add(() => { fillPanel(true); setPackImage(P()[cur]); }, 0.24)
+          .fromTo(packSize, { scale: s1 * 0.9 }, { scale: s1, duration: 0.7, ease: 'expo.out' }, 0.26)
+          .to([pack, shadowWrap], { autoAlpha: 1, duration: 0.4, ease: 'power1.out' }, 0.26)
+          .fromTo(fields, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.045, ease: 'expo.out' }, 0.32);
+        return;
+      }
       if (!A || !B) { fillPanel(true); setPackImage(P()[cur]); gsap.set(packSize, { scale: packScale(P()[cur]) }); layoutLineup(); switching = false; return; }
       gsap.timeline({ onComplete: () => { switching = false; layoutLineup(); } })
         .to(fields, { y: -10, autoAlpha: 0, duration: 0.26, stagger: 0.02, ease: 'power2.in' }, 0)
