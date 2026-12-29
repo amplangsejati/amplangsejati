@@ -1,0 +1,6 @@
+# Amplang Sejati — izinkan semua mesin pencari, kecuali panel admin
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://amplangsejati.vercel.app/sitemap.xml

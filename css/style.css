@@ -639,3 +639,21 @@ h2 em{color:var(--ink-2)}
 /* ===== kontras: vignette lembut + bayangan kontak lebih tegas ===== */
 .stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 60%,rgba(255,248,236,0) 45%,rgba(105,62,28,.20) 100%)}
 .product__size::after{content:"";position:absolute;left:50%;bottom:-1.5%;width:92%;height:5%;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(70,40,15,.42),rgba(70,40,15,0));z-index:-1;pointer-events:none}
+
+/* ===== Cara pesan: gambar contoh hanya ilustrasi (tidak bisa diklik) ===== */
+.mock,.mock *{pointer-events:none;user-select:none;-webkit-user-select:none;cursor:default}
+/* ===== Cara pesan di HP: daftar langkah ringkas bergaya timeline ===== */
+@media (max-width:560px){
+  .flow{padding:8px 18px;border-radius:24px;background:var(--white);box-shadow:0 0 0 1px var(--line),0 20px 40px -32px rgba(80,45,15,.45)}
+  .flow__list{gap:0}
+  .fstep{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:14px;row-gap:3px;align-items:start;padding:16px 0;background:none;box-shadow:none;border-radius:0;translate:none}
+  .fstep.is-on{box-shadow:none;translate:none}
+  .fstep .mock,.fstep__n{display:none}
+  .fstep::before{content:attr(data-step);grid-column:1;grid-row:1/3;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:1;
+    font-weight:800;font-size:1rem;color:var(--ink-3);background:var(--ivory);box-shadow:0 0 0 1.5px var(--line);transition:background .5s var(--ease),color .5s var(--ease),box-shadow .5s var(--ease)}
+  .fstep.is-on::before{background:var(--brand);color:#fff;box-shadow:0 8px 18px -8px rgba(210,71,12,.75)}
+  .fstep:not(:last-child)::after{content:"";position:absolute;left:20px;top:62px;bottom:-14px;width:2px;border-radius:2px;background:var(--cream-2)}
+  .fstep h3{grid-column:2;font-size:1.32rem;padding:0;margin-top:2px}
+  .fstep p{grid-column:2;font-size:.9rem;line-height:1.5;padding:0}
+  .flow__cta{margin-top:28px}
+}

@@ -1158,6 +1158,25 @@
     const waTxt = String(CAT.toko.wa || '').replace(/^62(\d{3})(\d{4})(\d+)$/, '+62 $1-$2-$3');
     $$('[data-wa-label]').forEach(el => (el.textContent = waTxt.startsWith('+') ? waTxt : '+' + waTxt));
     $$('[data-address]').forEach(el => (el.textContent = CAT.toko.alamat || ''));
+    writeProductLd();
+  }
+  // data terstruktur Product untuk Google: harga, ketersediaan & pre-order diambil dari katalog terkini
+  function writeProductLd() {
+    const el = $('#ldProduct'); if (!el || !P().length) return;
+    const base = 'https://amplangsejati.vercel.app/', abs = u => new URL(u, base).href;
+    const offers = P().map(p => ({
+      '@type': 'Offer', sku: p.id, name: `${p.nama} ${p.ukuran}`, price: String(p.harga), priceCurrency: 'IDR', url: base + '#produk',
+      availability: 'https://schema.org/' + (p.stok > 0 ? 'InStock' : poOpen(p) ? 'PreOrder' : 'OutOfStock'),
+      itemCondition: 'https://schema.org/NewCondition', seller: { '@id': base + '#toko' }
+    }));
+    const prices = P().map(p => Number(p.harga) || 0);
+    const d = {
+      '@context': 'https://schema.org', '@type': 'Product', name: P()[0].nama || 'Amplang Bandeng', brand: { '@type': 'Brand', name: (CAT.toko && CAT.toko.nama) || 'Amplang Sejati' },
+      description: 'Amplang bandeng khas Kalimantan: camilan gurih dan renyah dari ikan bandeng pilihan. Tersedia kemasan ' + P().map(p => p.ukuran).join(', ') + '.',
+      image: [abs('assets/img/og-image.jpg'), ...P().map(p => abs(packFor(p)[0]))],
+      offers: { '@type': 'AggregateOffer', priceCurrency: 'IDR', lowPrice: String(Math.min(...prices)), highPrice: String(Math.max(...prices)), offerCount: String(offers.length), offers }
+    };
+    el.textContent = JSON.stringify(d);
   }
   $('#year').textContent = new Date().getFullYear();
   renderCart();

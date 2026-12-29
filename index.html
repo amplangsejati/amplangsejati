@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Amplang Sejati — Camilan khas Kalimantan dari ikan bandeng</title>
-  <meta name="claude:search" content="Toko online Amplang Sejati, camilan amplang khas Kalimantan dari ikan bandeng. Pengunjung memilih ukuran kemasan, mengeklik kemasan untuk melihat amplang berhamburan, checkout dengan transfer bank, mengecek status pesanan, dan menulis ulasan. Tampilan premium bernuansa ivory dengan aksen oranye bata.">
-  <meta name="description" content="Amplang Sejati — camilan khas Kalimantan dari ikan bandeng pilihan, gurih dan renyah. Pesan online, bayar transfer, dikirim ke seluruh Indonesia.">
+  <title>Amplang Bandeng Khas Kalimantan — Amplang Sejati | Pesan Online</title>
+  <meta name="claude:search" content="Toko online Amplang Sejati, camilan amplang khas Kalimantan dari ikan bandeng. Pengunjung memilih ukuran kemasan (250 gr, 500 gr, 1 kg, termasuk pre-order), checkout dengan transfer bank, mengecek status pesanan, dan menulis ulasan. Tampilan premium bernuansa ivory dengan aksen oranye bata.">
+  <meta name="description" content="Jual amplang bandeng khas Kalimantan dari Amplang Sejati: gurih, renyah, dari ikan bandeng pilihan. Kemasan 250 gr, 500 gr, dan 1 kg. Pesan online, bayar transfer, dikirim ke seluruh Indonesia.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <!-- Google Search Console: tempel tag verifikasi di baris berikut bila memakai metode "Tag HTML" -->
+  <!-- <meta name="google-site-verification" content="KODE_DARI_SEARCH_CONSOLE"> -->
   <meta name="theme-color" content="#FBF7F0">
   <!-- pratinjau saat link dibagikan (WhatsApp, Facebook, Telegram, X) -->
   <link rel="canonical" href="https://amplangsejati.vercel.app/">
@@ -32,6 +35,14 @@
   <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <!-- data terstruktur untuk Google (diperbarui otomatis dengan harga & stok terkini oleh js/main.js) -->
+  <script type="application/ld+json" id="ldSite">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"Organization","@id":"https://amplangsejati.vercel.app/#toko","name":"Amplang Sejati","url":"https://amplangsejati.vercel.app/","logo":"https://amplangsejati.vercel.app/assets/img/apple-touch-icon.png","image":"https://amplangsejati.vercel.app/assets/img/og-image.jpg"},
+    {"@type":"WebSite","@id":"https://amplangsejati.vercel.app/#web","url":"https://amplangsejati.vercel.app/","name":"Amplang Sejati","inLanguage":"id-ID","publisher":{"@id":"https://amplangsejati.vercel.app/#toko"}}
+  ]}
+  </script>
+  <script type="application/ld+json" id="ldProduct"></script>
 </head>
 <body>
 
@@ -70,7 +81,7 @@
   <div class="hero__bg" aria-hidden="true"><div class="hero__light"></div></div>
   <div class="wrap hero__in">
     <div class="hero__copy" id="heroCopy">
-      <p class="eyebrow" data-hero><span class="dot"></span>Camilan khas Kalimantan</p>
+      <p class="eyebrow" data-hero><span class="dot"></span>Amplang bandeng khas Kalimantan</p>
       <h1 class="hero__title"><span class="ln"><span>Gurih</span></span><span class="ln"><span><em>bandeng,</em></span></span><span class="ln"><span>renyah sejati.</span></span></h1>
       <p class="hero__sub" data-hero>Diolah dari ikan bandeng pilihan dengan cita rasa gurih yang khas dan tekstur renyah di setiap gigitan.</p>
       <div data-hero><a href="#produk" class="btn btn--primary magnetic">
@@ -102,7 +113,7 @@
   <div class="wrap">
     <header class="head">
       <p class="eyebrow" data-reveal><span class="dot"></span>Produk</p>
-      <h2 class="split">Pilih kemasan, <em>lalu buka.</em></h2>
+      <h2 class="split">Pilih ukuran, <em>lalu pesan.</em></h2>
       <p class="head__sub" data-reveal>Klik kemasan untuk melihat isinya. Tersedia beberapa ukuran, dari camilan pribadi sampai oleh-oleh keluarga.</p>
     </header>
 
