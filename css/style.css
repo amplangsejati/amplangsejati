@@ -657,3 +657,19 @@ h2 em{color:var(--ink-2)}
   .fstep p{grid-column:2;font-size:.9rem;line-height:1.5;padding:0}
   .flow__cta{margin-top:28px}
 }
+
+/* ===== Tanya jawab ===== */
+.faq{background:var(--cream);padding-top:clamp(40px,6vw,80px)}
+.faq__wrap{max-width:860px}
+.faq__list{display:grid;gap:12px;margin-top:8px}
+.faq__item{border-radius:18px;background:var(--white);box-shadow:0 0 0 1px var(--line);transition:box-shadow .35s var(--ease)}
+.faq__item[open]{box-shadow:0 0 0 1.5px rgba(210,71,12,.35),0 18px 34px -26px rgba(120,50,10,.45)}
+.faq__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;font-weight:600;font-size:1.02rem;color:var(--ink)}
+.faq__item summary::-webkit-details-marker{display:none}
+.faq__item summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%23D2470C' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 1px var(--line);transition:transform .35s var(--ease)}
+.faq__item[open] summary::after{transform:rotate(45deg)}
+.faq__item summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:18px}
+.faq__a{padding:0 22px 20px;color:var(--ink-2);line-height:1.65}
+.faq__a a{color:var(--brand);font-weight:600}
+@media (max-width:560px){.faq__item summary{padding:16px 18px;font-size:.96rem}.faq__a{padding:0 18px 18px;font-size:.93rem}}
+@media (prefers-reduced-motion:reduce){.faq__item,.faq__item summary::after{transition:none}}

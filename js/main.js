@@ -629,7 +629,7 @@
     const [src, ar] = packFor(p);
     [packClosed, flapL, flapR, backFilm].forEach(im => (im.src = src));
     pack.style.setProperty('--ar', ar); pack.style.setProperty('--pack-src', `url("${new URL(src, location.href).href}")`);
-    packClosed.alt = 'Kemasan Amplang Sejati ' + (p ? p.ukuran : '');
+    packClosed.alt = 'Amplang bandeng khas Kalimantan Amplang Sejati ' + (p ? p.ukuran : '');
     pack.dataset.size = p ? (p.berat_gram >= 1000 ? 'l' : p.berat_gram <= 250 ? 's' : 'm') : 'm';
   }
   // debu halus saat kemasan baru mendarat
@@ -1159,6 +1159,16 @@
     $$('[data-wa-label]').forEach(el => (el.textContent = waTxt.startsWith('+') ? waTxt : '+' + waTxt));
     $$('[data-address]').forEach(el => (el.textContent = CAT.toko.alamat || ''));
     writeProductLd();
+    const fp = $('[data-faq-prices]');
+    if (fp) { const t = P().map(p => `${p.ukuran} (${rupiah(p.harga)})`); fp.textContent = t.length > 1 ? t.slice(0, -1).join(', ') + ' dan ' + t[t.length - 1] : t.join(''); }
+    writeFaqLd();
+  }
+  // data terstruktur FAQ dari isi bagian tanya jawab
+  function writeFaqLd() {
+    const items = $$('.faq__item'); if (!items.length) return;
+    let el = $('#ldFaq'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ldFaq'; document.head.appendChild(el); }
+    el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(d => ({
+      '@type': 'Question', name: d.querySelector('summary').textContent.trim(), acceptedAnswer: { '@type': 'Answer', text: d.querySelector('.faq__a').textContent.trim() } })) });
   }
   // data terstruktur Product untuk Google: harga, ketersediaan & pre-order diambil dari katalog terkini
   function writeProductLd() {
