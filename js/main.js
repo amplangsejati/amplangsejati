@@ -345,8 +345,28 @@
       const sp = +el.dataset.speed, d = () => (sp - 1) * 260 * PX();
       gsap.fromTo(el, { y: () => d() }, { y: () => -d(), ease: 'none', scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true } });
     });
-    gsap.fromTo('#storyMedia img', { scale: 1.06 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#storyMedia', start: 'top bottom', end: 'center center', scrub: 0.6 } });
     const mm = gsap.matchMedia();
+    // Parallax "Cara pesan" & "Tanya jawab" (memakai yPercent / anak elemen agar tidak bentrok dengan animasi reveal yang memakai y)
+    const scrubIn = (trigger) => ({ trigger, start: 'top bottom', end: 'bottom top', scrub: 0.7, invalidateOnRefresh: true });
+    mm.add('(min-width: 1025px)', () => {
+      // kartu ganjil & genap bergerak beda kecepatan → kesan berlapis
+      $$('.fstep').forEach((el, i) => gsap.fromTo(el, { yPercent: i % 2 ? 9 : 2 }, { yPercent: i % 2 ? -9 : -2, ease: 'none', scrollTrigger: scrubIn('#flow') }));
+      // isi ilustrasi tiap kartu: lapisan depan bergerak lebih jauh dari lapisan belakang
+      $$('.mock').forEach(m => [...m.children].filter(c => !c.classList.contains('mock__tap')).forEach((c, k) => {
+        const a = 8 + k * 5;
+        gsap.fromTo(c, { y: a }, { y: -a, ease: 'none', scrollTrigger: scrubIn(m) });
+      }));
+    });
+    mm.add('(max-width: 1024px)', () => {
+      gsap.fromTo('#flow', { yPercent: 4 }, { yPercent: -4, ease: 'none', scrollTrigger: scrubIn('#flow') });
+    });
+    // tanya jawab: tiap baris sedikit lebih cepat dari baris di atasnya (jarak antarbaris "bernapas" saat digulir)
+    $$('.faq__item').forEach((el, i) => {
+      const a = i * 7 * PX();
+      gsap.fromTo(el, { y: a }, { y: -a, ease: 'none', scrollTrigger: scrubIn('.faq__list') });
+    });
+    Reveal.add($('.faq__list'), [{ t: () => $$('.faq__item'), from: { autoAlpha: 0 }, dur: 0.9, stagger: 0.1 }]);
+    gsap.fromTo('#storyMedia img', { scale: 1.06 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#storyMedia', start: 'top bottom', end: 'center center', scrub: 0.6 } });
     const fsteps = $$('.fstep');
     mm.add('(min-width: 1025px)', () => {
       gsap.timeline({ scrollTrigger: { trigger: '#flow', start: 'top 72%', end: 'bottom 62%', scrub: 0.8,
